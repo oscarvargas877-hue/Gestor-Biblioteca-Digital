@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Digital | Gestión</title>
+    <link rel="stylesheet" href="/public/CSS/estilos.css">
+    <script type="importmap">{"imports":{"zod":"/vendor/zod/v4/index.js"}}</script>
+    <script type="module" src="/js/biblioteca.js"></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="marca" href="#" data-vista="inicio"><span class="logo">B<span>.</span></span><span>Biblioteca<br><strong>Digital</strong></span></a>
+        <div class="menu-label">GESTIÓN</div>
+        <nav aria-label="Menú principal">
+            <button class="nav-link activo" data-vista="inicio"><span class="nav-icon">⌂</span> Panel general</button>
+            <button class="nav-link" data-vista="libros"><span class="nav-icon">▤</span> Catálogo de libros</button>
+            <button class="nav-link" data-vista="prestamos"><span class="nav-icon">↔</span> Préstamos <span id="nav-contador" class="nav-count">0</span></button>
+            <button class="nav-link" data-vista="historial"><span class="nav-icon">◷</span> Historial</button>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="conectado"><span></span> <span id="conexion">Conectando…</span></div>
+            <div class="perfil"><div class="avatar">BD</div><div><strong>Biblioteca</strong><small>Administración</small></div></div>
+        </div>
+    </aside>
+    <main class="principal">
+        <header class="topbar">
+            <div class="breadcrumb">Biblioteca <span>/</span> <strong id="ubicacion">Panel general</strong></div>
+            <div class="fecha"><span>◷</span> <span id="fecha-actual"></span></div>
+        </header>
+        <section class="contenido">
+            <div class="encabezado">
+                <div><p class="eyebrow">GESTOR DE BIBLIOTECA DIGITAL</p><h1 id="titulo-vista">Panel general</h1><p id="subtitulo-vista">Administra tus libros y controla cada préstamo desde un solo lugar.</p></div>
+                <button id="nuevo-libro" class="boton principal-btn">＋ Nuevo libro</button>
+            </div>
+            <div id="mensaje" class="mensaje" role="status" aria-live="polite" hidden></div>
+            <div id="resumen" class="resumen">
+                <article class="tarjeta dato morada"><div class="dato-top"><span>Total de libros</span><span class="dato-icon">▤</span></div><strong id="total">—</strong><small>En el catálogo</small><div class="decoracion"></div></article>
+                <article class="tarjeta dato verde"><div class="dato-top"><span>Disponibles</span><span class="dato-icon">✓</span></div><strong id="disponibles">—</strong><small>Listos para préstamo</small><div class="decoracion"></div></article>
+                <article class="tarjeta dato coral"><div class="dato-top"><span>Préstamos activos</span><span class="dato-icon">↗</span></div><strong id="prestados">—</strong><small>Por devolver</small><div class="decoracion"></div></article>
+                <article class="tarjeta dato azul"><div class="dato-top"><span>Devueltos</span><span class="dato-icon">↶</span></div><strong id="devueltos">—</strong><small>Préstamos finalizados</small><div class="decoracion"></div></article>
+            </div>
+            <div class="panel-grid" id="paneles">
+                <section class="tarjeta catalogo" id="seccion-libros">
+                    <div class="panel-head"><div><h2>Catálogo de libros</h2><p>Consulta y administra tu colección.</p></div><span id="conteo" class="pill">0 libros</span></div>
+                    <div class="filtros"><label class="buscador"><span>⌕</span><input id="buscar" type="search" placeholder="Buscar título, autor o ISBN…" aria-label="Buscar libros"></label><select id="estado" aria-label="Filtrar por disponibilidad"><option value="todos">Todos los estados</option><option value="disponibles">Disponibles</option><option value="prestados">Prestados</option></select></div>
+                    <div class="tabla-wrap"><table><thead><tr><th>Libro / Autor</th><th>Categoría</th><th>Año</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tabla-libros"></tbody></table></div>
+                    <div class="tabla-footer" id="resultado-libros"></div>
+                </section>
+                <aside id="seccion-indicadores" class="indicadores">
+                    <section class="tarjeta panel-indicador"><div class="panel-head"><div><h2>Disponibilidad</h2><p>Estado de la colección</p></div></div>
+                        <div class="anillo" id="anillo"><div><strong id="porcentaje">0%</strong><small>Disponibles</small></div></div>
+                        <div class="leyenda"><span><i class="punto verde-punto"></i>Disponibles</span><strong id="leyenda-disponibles">0</strong></div>
+                        <div class="leyenda"><span><i class="punto coral-punto"></i>Prestados</span><strong id="leyenda-prestados">0</strong></div>
+                    </section>
+                    <section class="tarjeta panel-indicador actividad"><div class="panel-head"><div><h2>Actividad reciente</h2><p>Últimos movimientos</p></div></div><div id="actividad"></div><button class="enlace" data-vista="historial">Consultar historial →</button></section>
+                </aside>
+            </div>
+            <section class="tarjeta prestamos-panel" id="seccion-prestamos" hidden>
+                <div class="panel-head"><div><h2 id="titulo-prestamos">Préstamos activos</h2><p id="detalle-prestamos">Registra devoluciones y consulta los lectores.</p></div><span id="conteo-prestamos" class="pill">0 préstamos</span></div>
+                <div class="tabla-wrap"><table><thead><tr><th>Libro</th><th>Lector</th><th>Fecha de préstamo</th><th>Fecha de devolución</th><th>Estado / Acción</th></tr></thead><tbody id="tabla-prestamos"></tbody></table></div>
+            </section>
+        </section>
+    </main>
+    <dialog id="dialog-libro">
+        <form id="form-libro"><div class="modal-header"><div><h2 id="titulo-form-libro">Registrar libro</h2><p>Completa la información del ejemplar.</p></div><button type="button" class="cerrar" data-cerrar="dialog-libro" aria-label="Cerrar">×</button></div>
+            <div class="campos">
+                <label>Título<input name="titulo" maxlength="150" required placeholder="Ej. El principito"></label>
+                <label>Autor<input name="autor" maxlength="120" required placeholder="Ej. Antoine de Saint-Exupéry"></label>
+                <label>Categoría<input name="categoria" maxlength="70" required placeholder="Ej. Novela"></label>
+                <label>Año de publicación<input name="anio" type="number" min="1" required placeholder="1943"></label>
+                <label>ISBN<input name="isbn" maxlength="20" required placeholder="9780156013925"></label>
+            </div>
+            <p class="error-form" id="error-libro" role="alert"></p><div class="modal-actions"><button type="button" class="boton secundario" data-cerrar="dialog-libro">Cancelar</button><button class="boton principal-btn" type="submit">Guardar libro</button></div>
+        </form>
+    </dialog>
+    <dialog id="dialog-prestamo">
+        <form id="form-prestamo"><div class="modal-header"><div><h2>Registrar préstamo</h2><p id="libro-prestamo"></p></div><button type="button" class="cerrar" data-cerrar="dialog-prestamo" aria-label="Cerrar">×</button></div><label>Nombre del lector<input name="lector" maxlength="120" required placeholder="Nombres y apellidos"></label><p class="error-form" id="error-prestamo" role="alert"></p><div class="modal-actions"><button type="button" class="boton secundario" data-cerrar="dialog-prestamo">Cancelar</button><button class="boton principal-btn" type="submit">Confirmar préstamo</button></div></form>
+    </dialog>
+    <dialog id="dialog-confirmar"><div class="modal-header"><div><h2 id="confirmar-titulo"></h2><p id="confirmar-texto"></p></div><button class="cerrar" data-cerrar="dialog-confirmar" aria-label="Cerrar">×</button></div><div class="modal-actions"><button class="boton secundario" data-cerrar="dialog-confirmar">Cancelar</button><button class="boton principal-btn" id="confirmar-accion">Confirmar</button></div></dialog>
+</body>
+</html>
