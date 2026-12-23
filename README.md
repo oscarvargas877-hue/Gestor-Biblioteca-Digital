@@ -156,7 +156,6 @@ La prueba crea un libro temporal de comprobación, verifica su consulta y edici�
 
 ## Entregables
 
-- [Preguntas de reflexión en el formato institucional](<entregables/Deber gestión biblioteca.pdf>).
-- [Video explicativo del frontend y backend](<entregables/Video - Biblioteca Digital.mp4>) (3 min 21 s, con narración generada a partir de la voz autorizada de Oscar Vargas y subtítulos en español).
-- [Diapositivas del video explicativo](<entregables/Diapositivas - Biblioteca Digital.pptx>) (14 diapositivas con las imágenes del video y el guion en las notas).
-- [Diapositivas del video en PDF](<entregables/Diapositivas - Biblioteca Digital.pdf>).
+- [Preguntas de reflexión en el formato institucional](entregables/Deber%20%20gesti%C3%B3n%20biblioteca.pdf).
+- [Video explicativo del frontend y backend](entregables/Video%20%20Biblioteca%20Digital.mp4) (3 min 21 s, con narración generada a partir de la voz autorizada de Oscar Vargas y subtítulos en español).
+- [Diapositivas del video en PDF](entregables/Diapositivas%20%20Biblioteca%20Digital.pdf).
