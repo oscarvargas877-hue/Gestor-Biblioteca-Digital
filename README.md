@@ -29,7 +29,7 @@ gestorDeBiliotecaDigital/
 ├── database/schema.sql    Tablas, datos de ejemplo y objetos SQL
 ├── scripts/               Inicialización y prueba de API
 ├── capturas/              Evidencias de funcionamiento
-├── entregables/           Documento de reflexión y video explicativo
+├── entregables/           Documento de reflexión, video y diapositivas
 ├── .env.example
 └── README.md
 ```
@@ -158,3 +158,4 @@ La prueba crea un libro temporal de comprobación, verifica su consulta y edici�
 
 - [Preguntas de reflexión en el formato institucional](<entregables/Deber gestión biblioteca.pdf>).
 - [Video explicativo del frontend y backend](<entregables/Video - Biblioteca Digital.mp4>) (3 min 22 s, con narración generada a partir de la voz autorizada de Oscar Vargas y subtítulos en español).
+- [Diapositivas del video explicativo](<entregables/Diapositivas - Biblioteca Digital.pptx>) (14 diapositivas con las imágenes del video y el guion en las notas).
