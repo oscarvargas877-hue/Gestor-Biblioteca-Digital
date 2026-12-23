@@ -29,6 +29,7 @@ gestorDeBiliotecaDigital/
 ├── database/schema.sql    Tablas, datos de ejemplo y objetos SQL
 ├── scripts/               Inicialización y prueba de API
 ├── capturas/              Evidencias de funcionamiento
+├── entregables/           Documento de reflexión y video explicativo
 ├── .env.example
 └── README.md
 ```
@@ -133,22 +134,27 @@ La prueba crea un libro temporal de comprobación, verifica su consulta y edici�
 
 ## Capturas de funcionamiento
 
-### Panel general y catálogo
+### Panel general
 
-![Panel general](capturas/panel.png)
+![Panel general](capturas/PANEL.png)
+
+### Catálogo de libros
+
+![Catálogo de libros](<capturas/CATÁLOGO LIBROS.png>)
 
 ### Registro de un nuevo libro
 
-![Formulario de registro](capturas/registro.png)
-
-### Indicadores tras registrar un préstamo
-
-![Libro prestado](capturas/disponibilidad.png)
+![Formulario de registro](<capturas/REGISTRAR LIBRO.png>)
 
 ### Préstamos activos
 
-![Préstamo activo](capturas/prestamos.png)
+![Préstamo activo](<capturas/PRESTAMOS ACTIVOS.png>)
 
 ### Historial después de una devolución
 
-![Historial de préstamos](capturas/historial.png)
+![Historial de préstamos](<capturas/HISTORIAL PRESTAMOS.png>)
+
+## Entregables
+
+- [Preguntas de reflexión en el formato institucional](<entregables/Deber gestión biblioteca.pdf>).
+- [Video explicativo del frontend y backend](<entregables/Video - Biblioteca Digital.mp4>) (3 min 22 s, con narración generada a partir de la voz autorizada de Oscar Vargas y subtítulos en español).
