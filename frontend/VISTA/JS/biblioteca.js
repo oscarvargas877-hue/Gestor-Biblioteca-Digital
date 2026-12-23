@@ -68,8 +68,9 @@ function dibujarLibros() {
             || (estado === 'prestados' && !libro.disponible);
         return coincide && estadoValido;
     });
-    $('conteo').textContent = libros.length + ' libros';
-    $('resultado-libros').textContent = 'Mostrando ' + filtrados.length + ' de ' + libros.length + ' libros';
+    $('conteo').textContent = libros.length + (libros.length === 1 ? ' libro' : ' libros');
+    $('resultado-libros').textContent = 'Mostrando ' + filtrados.length + ' de ' + libros.length
+        + (libros.length === 1 ? ' libro' : ' libros');
     $('tabla-libros').innerHTML = filtrados.map(libro => {
         const id = libro.PK_id_libro;
         const prestamo = prestamos.find(p => p.FK_id_libro === id && !p.fecha_devolucion);
@@ -90,7 +91,7 @@ function dibujarLibros() {
 
 function dibujarPrestamos() {
     const filas = vista === 'historial' ? prestamos : prestamos.filter(p => !p.fecha_devolucion);
-    $('conteo-prestamos').textContent = filas.length + ' préstamos';
+    $('conteo-prestamos').textContent = filas.length + (filas.length === 1 ? ' préstamo' : ' préstamos');
     $('tabla-prestamos').innerHTML = filas.map(p => '<tr><td><strong>' + escapar(p.titulo)
         + '</strong></td><td>' + escapar(p.lector) + '</td><td>' + escapar(formatoFecha(p.fecha_prestamo))
         + '</td><td>' + escapar(formatoFecha(p.fecha_devolucion)) + '</td><td>'
