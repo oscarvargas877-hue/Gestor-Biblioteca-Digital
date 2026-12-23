@@ -33,7 +33,6 @@
                 <div><p class="eyebrow">GESTOR DE BIBLIOTECA DIGITAL</p><h1 id="titulo-vista">Panel general</h1><p id="subtitulo-vista">Administra tus libros y controla cada préstamo desde un solo lugar.</p></div>
                 <button id="nuevo-libro" class="boton principal-btn">＋ Nuevo libro</button>
             </div>
-            <div id="mensaje" class="mensaje" role="status" aria-live="polite" hidden></div>
             <div id="resumen" class="resumen">
                 <article class="tarjeta dato morada"><div class="dato-top"><span>Total de libros</span><span class="dato-icon">▤</span></div><strong id="total">—</strong><small>En el catálogo</small><div class="decoracion"></div></article>
                 <article class="tarjeta dato verde"><div class="dato-top"><span>Disponibles</span><span class="dato-icon">✓</span></div><strong id="disponibles">—</strong><small>Listos para préstamo</small><div class="decoracion"></div></article>
@@ -63,7 +62,7 @@
         </section>
     </main>
     <dialog id="dialog-libro">
-        <form id="form-libro"><div class="modal-header"><div><h2 id="titulo-form-libro">Registrar libro</h2><p>Completa la información del ejemplar.</p></div><button type="button" class="cerrar" data-cerrar="dialog-libro" aria-label="Cerrar">×</button></div>
+        <form id="form-libro" novalidate><div class="modal-header"><div><h2 id="titulo-form-libro">Registrar libro</h2><p>Completa la información del ejemplar.</p></div><button type="button" class="cerrar" data-cerrar="dialog-libro" aria-label="Cerrar">×</button></div>
             <div class="campos">
                 <label>Título<input name="titulo" maxlength="150" required placeholder="Ej. El principito"></label>
                 <label>Autor<input name="autor" maxlength="120" required placeholder="Ej. Antoine de Saint-Exupéry"></label>
@@ -71,12 +70,20 @@
                 <label>Año de publicación<input name="anio" type="number" min="1" required placeholder="1943"></label>
                 <label>ISBN<input name="isbn" maxlength="20" required placeholder="9780156013925"></label>
             </div>
-            <p class="error-form" id="error-libro" role="alert"></p><div class="modal-actions"><button type="button" class="boton secundario" data-cerrar="dialog-libro">Cancelar</button><button class="boton principal-btn" type="submit">Guardar libro</button></div>
+            <div class="modal-actions"><button type="button" class="boton secundario" data-cerrar="dialog-libro">Cancelar</button><button class="boton principal-btn" type="submit">Guardar libro</button></div>
         </form>
     </dialog>
     <dialog id="dialog-prestamo">
-        <form id="form-prestamo"><div class="modal-header"><div><h2>Registrar préstamo</h2><p id="libro-prestamo"></p></div><button type="button" class="cerrar" data-cerrar="dialog-prestamo" aria-label="Cerrar">×</button></div><label>Nombre del lector<input name="lector" maxlength="120" required placeholder="Nombres y apellidos"></label><p class="error-form" id="error-prestamo" role="alert"></p><div class="modal-actions"><button type="button" class="boton secundario" data-cerrar="dialog-prestamo">Cancelar</button><button class="boton principal-btn" type="submit">Confirmar préstamo</button></div></form>
+        <form id="form-prestamo" novalidate><div class="modal-header"><div><h2>Registrar préstamo</h2><p id="libro-prestamo"></p></div><button type="button" class="cerrar" data-cerrar="dialog-prestamo" aria-label="Cerrar">×</button></div><label>Nombre del lector<input name="lector" maxlength="120" required placeholder="Nombres y apellidos"></label><div class="modal-actions"><button type="button" class="boton secundario" data-cerrar="dialog-prestamo">Cancelar</button><button class="boton principal-btn" type="submit">Confirmar préstamo</button></div></form>
     </dialog>
     <dialog id="dialog-confirmar"><div class="modal-header"><div><h2 id="confirmar-titulo"></h2><p id="confirmar-texto"></p></div><button class="cerrar" data-cerrar="dialog-confirmar" aria-label="Cerrar">×</button></div><div class="modal-actions"><button class="boton secundario" data-cerrar="dialog-confirmar">Cancelar</button><button class="boton principal-btn" id="confirmar-accion">Confirmar</button></div></dialog>
+    <div id="mensaje" class="notificacion" popover="manual" hidden>
+        <span id="mensaje-icono" class="notificacion-icono" aria-hidden="true">✓</span>
+        <div id="mensaje-contenido" class="notificacion-contenido" role="status">
+            <strong id="mensaje-titulo"></strong>
+            <p id="mensaje-texto"></p>
+        </div>
+        <button id="mensaje-cerrar" class="notificacion-cerrar" type="button" aria-label="Cerrar notificación">×</button>
+    </div>
 </body>
 </html>

@@ -7,6 +7,7 @@ let vista = 'inicio';
 let libroEditando = null;
 let libroPrestamo = null;
 let accionConfirmada;
+let tiempoMensaje;
 
 const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, letra => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -28,10 +29,33 @@ async function api(ruta, metodo = 'GET', datos) {
     return json.data;
 }
 
+function cerrarMensaje() {
+    clearTimeout(tiempoMensaje);
+    const aviso = $('mensaje');
+    if (typeof aviso.hidePopover === 'function' && aviso.matches(':popover-open')) {
+        aviso.hidePopover();
+    }
+    aviso.hidden = true;
+}
+
 function mensaje(texto, error = false) {
-    $('mensaje').textContent = texto;
-    $('mensaje').className = 'mensaje' + (error ? ' error' : '');
-    $('mensaje').hidden = false;
+    const aviso = $('mensaje');
+    cerrarMensaje();
+
+    // Mantener la notificación por encima de cualquier formulario abierto.
+    const contenedor = document.querySelector('dialog[open]') || document.body;
+    contenedor.appendChild(aviso);
+    aviso.classList.toggle('error', error);
+    $('mensaje-icono').textContent = error ? '!' : '✓';
+    $('mensaje-contenido').setAttribute('role', error ? 'alert' : 'status');
+    $('mensaje-titulo').textContent = '';
+    $('mensaje-texto').textContent = '';
+    aviso.hidden = false;
+    if (typeof aviso.showPopover === 'function') aviso.showPopover();
+    $('mensaje-titulo').textContent = error ? 'Atención' : 'Operación exitosa';
+    $('mensaje-texto').textContent = texto;
+
+    if (!error) tiempoMensaje = setTimeout(cerrarMensaje, 5500);
 }
 
 function dibujarResumen() {
@@ -140,7 +164,7 @@ function cambiarVista(nueva) {
 async function abrirLibro(id = null) {
     const formulario = $('form-libro');
     formulario.reset();
-    $('error-libro').textContent = '';
+    cerrarMensaje();
     libroEditando = id;
     $('titulo-form-libro').textContent = id ? 'Editar libro' : 'Registrar libro';
     if (id) {
@@ -155,34 +179,38 @@ async function abrirLibro(id = null) {
 function abrirPrestamo(id) {
     libroPrestamo = id;
     $('form-prestamo').reset();
-    $('error-prestamo').textContent = '';
+    cerrarMensaje();
     $('libro-prestamo').textContent = libros.find(libro => libro.PK_id_libro === id).titulo;
     $('dialog-prestamo').showModal();
 }
 
 function confirmar(titulo, texto, accion) {
+    cerrarMensaje();
     $('confirmar-titulo').textContent = titulo;
     $('confirmar-texto').textContent = texto;
     accionConfirmada = accion;
     $('dialog-confirmar').showModal();
 }
 
-async function guardarFormulario(evento, schema, datos, errorId, dialogId, guardar) {
+async function guardarFormulario(evento, schema, datos, dialogId, guardar) {
     evento.preventDefault();
     const validacion = schema.safeParse(datos);
     const boton = evento.currentTarget.querySelector('[type="submit"]');
     if (!validacion.success) {
-        $(errorId).textContent = validacion.error.issues[0].message;
+        const problema = validacion.error.issues[0];
+        evento.currentTarget.elements[problema.path[0]]?.focus();
+        mensaje(problema.message, true);
         return;
     }
     boton.disabled = true;
-    $(errorId).textContent = '';
+    cerrarMensaje();
     try {
-        await guardar(validacion.data);
+        const texto = await guardar(validacion.data);
         $(dialogId).close();
+        mensaje(texto);
         await cargar();
     } catch (error) {
-        $(errorId).textContent = error.message;
+        mensaje(error.message, true);
     } finally {
         boton.disabled = false;
     }
@@ -190,17 +218,17 @@ async function guardarFormulario(evento, schema, datos, errorId, dialogId, guard
 
 $('form-libro').addEventListener('submit', evento => {
     const datos = Object.fromEntries(new FormData(evento.currentTarget));
-    guardarFormulario(evento, libroSchema, datos, 'error-libro', 'dialog-libro', async libro => {
+    guardarFormulario(evento, libroSchema, datos, 'dialog-libro', async libro => {
         await api(libroEditando ? 'libros/' + libroEditando : 'libros', libroEditando ? 'PUT' : 'POST', libro);
-        mensaje(libroEditando ? 'Libro actualizado correctamente.' : 'Libro registrado correctamente.');
+        return libroEditando ? 'Libro actualizado correctamente.' : 'Libro registrado correctamente.';
     });
 });
 
 $('form-prestamo').addEventListener('submit', evento => {
     const datos = { FK_id_libro: libroPrestamo, lector: new FormData(evento.currentTarget).get('lector') };
-    guardarFormulario(evento, prestamoSchema, datos, 'error-prestamo', 'dialog-prestamo', async prestamo => {
+    guardarFormulario(evento, prestamoSchema, datos, 'dialog-prestamo', async prestamo => {
         await api('prestamos', 'POST', prestamo);
-        mensaje('Préstamo registrado. El libro ahora está prestado.');
+        return 'Préstamo registrado. El libro ahora está prestado.';
     });
 });
 
@@ -208,8 +236,9 @@ $('confirmar-accion').addEventListener('click', async () => {
     const boton = $('confirmar-accion');
     boton.disabled = true;
     try {
-        await accionConfirmada();
+        const texto = await accionConfirmada();
         $('dialog-confirmar').close();
+        mensaje(texto);
         await cargar();
     } catch (error) {
         $('dialog-confirmar').close();
@@ -236,13 +265,13 @@ document.addEventListener('click', async evento => {
             case 'eliminar':
                 confirmar('Eliminar libro', '¿Deseas retirar el libro del catálogo?', async () => {
                     await api('libros/' + id, 'DELETE');
-                    mensaje('Libro eliminado correctamente.');
+                    return 'Libro eliminado correctamente.';
                 });
                 break;
             case 'devolver':
                 confirmar('Registrar devolución', 'El libro volverá a estar disponible para nuevos préstamos.', async () => {
                     await api('prestamos/' + id + '/devolucion', 'PATCH');
-                    mensaje('Devolución registrada. El libro ya está disponible.');
+                    return 'Devolución registrada. El libro ya está disponible.';
                 });
                 break;
         }
@@ -252,6 +281,10 @@ document.addEventListener('click', async evento => {
 });
 
 $('nuevo-libro').addEventListener('click', () => abrirLibro());
+$('mensaje-cerrar').addEventListener('click', cerrarMensaje);
+document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', () => {
+    if ($('mensaje').parentElement === dialog) cerrarMensaje();
+}));
 $('buscar').addEventListener('input', dibujarLibros);
 $('estado').addEventListener('change', dibujarLibros);
 $('fecha-actual').textContent = new Date().toLocaleDateString('es-EC', { day:'numeric', month:'long', year:'numeric' });
